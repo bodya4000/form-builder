@@ -1,6 +1,5 @@
-import { Input } from '~/ui/input';
-import { Checkbox } from '~/ui/checkbox';
 import type { FormField } from '~/modules/form-builder/builder.types';
+import { Input } from '~/ui/input';
 
 interface FormPreviewProps {
   title: string;
@@ -22,17 +21,9 @@ export function FormPreview({ title, description, fields }: FormPreviewProps) {
         <div className="flex flex-col gap-4">
           {fields.map((field) => {
             if (field.type === 'text') {
-              return (
-                <Input
-                  key={field.id}
-                  label={field.label}
-                  placeholder={field.placeholder}
-                  required={field.required}
-                  type="text"
-                  disabled
-                />
-              );
+              return <Input key={field.id} label={field.label} placeholder={field.placeholder} required={field.required} type="text" disabled />;
             }
+
             if (field.type === 'number') {
               return (
                 <Input
@@ -48,6 +39,7 @@ export function FormPreview({ title, description, fields }: FormPreviewProps) {
                 />
               );
             }
+
             if (field.type === 'textarea') {
               return (
                 <div key={field.id} className="flex flex-col gap-1.5">
@@ -64,6 +56,7 @@ export function FormPreview({ title, description, fields }: FormPreviewProps) {
                 </div>
               );
             }
+
             return null;
           })}
         </div>

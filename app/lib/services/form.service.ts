@@ -1,7 +1,9 @@
 import { randomUUID } from 'crypto';
-import type { Form } from '@prisma/client';
+
 import * as formRepo from '~/lib/repositories/form.repository';
 import type { FormField } from '~/modules/form-builder/builder.types';
+
+import type { Form } from '@prisma/client';
 
 export class FormError extends Error {
   constructor(
@@ -19,11 +21,13 @@ export async function findAll(authorId: string): Promise<Form[]> {
 
 export async function create(data: { title: string; description?: string; fields: FormField[]; authorId: string }): Promise<Form> {
   const fields = data.fields.map((f) => ({ ...f, id: randomUUID() }));
+
   return formRepo.create({ ...data, fields });
 }
 
 export async function update(id: string, data: { title?: string; description?: string; fields?: FormField[] }): Promise<Form> {
   const existing = await formRepo.findById(id);
+
   if (!existing) throw new FormError('Form not found', 400);
 
   let mergedFields: FormField[] | undefined;
@@ -36,9 +40,11 @@ export async function update(id: string, data: { title?: string; description?: s
       if (!incoming.id) {
         return { ...incoming, id: randomUUID() };
       }
+
       if (!existingById.has(incoming.id)) {
         throw new FormError(`Field id "${incoming.id}" does not exist on this form`, 400);
       }
+
       return { ...existingById.get(incoming.id), ...incoming };
     });
   }
@@ -48,7 +54,9 @@ export async function update(id: string, data: { title?: string; description?: s
 
 export async function deleteForm(id: string): Promise<void> {
   const existing = await formRepo.findById(id);
+
   if (!existing) throw new FormError('Form not found', 400);
+
   await formRepo.deleteById(id);
 }
 
