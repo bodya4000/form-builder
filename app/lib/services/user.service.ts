@@ -1,0 +1,17 @@
+import bcrypt from 'bcryptjs';
+import type { User } from '@prisma/client';
+import * as userRepo from '~/lib/repositories/user.repository';
+
+const SALT_ROUNDS = 12;
+
+export async function authenticate(email: string, password: string): Promise<User | null> {
+  const user = await userRepo.findByEmail(email);
+  if (!user) return null;
+  const valid = await bcrypt.compare(password, user.password);
+  return valid ? user : null;
+}
+
+export async function createUser(data: { email: string; password: string; role?: string }): Promise<User> {
+  const hashed = await bcrypt.hash(data.password, SALT_ROUNDS);
+  return userRepo.save({ email: data.email, password: hashed, role: data.role });
+}

@@ -1,0 +1,26 @@
+import * as userRepo from '~/lib/repositories/user.repository';
+import * as userService from '~/lib/services/user.service';
+import * as jwtService from '~/lib/services/jwt.service';
+
+export class AuthError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number = 400,
+  ) {
+    super(message);
+    this.name = 'AuthError';
+  }
+}
+
+export async function signUp(email: string, password: string): Promise<string> {
+  const exists = await userRepo.existsByEmail(email);
+  if (exists) throw new AuthError('Email already in use', 409);
+  const user = await userService.createUser({ email, password });
+  return jwtService.create({ userId: user.id, role: user.role });
+}
+
+export async function login(email: string, password: string): Promise<string> {
+  const user = await userService.authenticate(email, password);
+  if (!user) throw new AuthError('Invalid credentials', 401);
+  return jwtService.create({ userId: user.id, role: user.role });
+}
