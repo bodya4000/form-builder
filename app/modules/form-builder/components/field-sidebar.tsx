@@ -38,7 +38,7 @@ export function FieldSidebar({ field, onChange }: FieldSidebarProps) {
     const f = field as TextField;
 
     return (
-      <div className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4">
         <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-400">Text field</h3>
         {base}
         <div className="grid grid-cols-2 gap-3">
@@ -57,7 +57,7 @@ export function FieldSidebar({ field, onChange }: FieldSidebarProps) {
             min={1}
           />
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -65,7 +65,7 @@ export function FieldSidebar({ field, onChange }: FieldSidebarProps) {
     const f = field as NumberField;
 
     return (
-      <div className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4">
         <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-400">Number field</h3>
         {base}
         <div className="grid grid-cols-2 gap-3">
@@ -89,7 +89,7 @@ export function FieldSidebar({ field, onChange }: FieldSidebarProps) {
           onChange={(e) => onChange(patch(f, { step: e.target.value ? Number(e.target.value) : undefined }))}
           min={0.01}
         />
-      </div>
+      </section>
     );
   }
 
@@ -97,7 +97,7 @@ export function FieldSidebar({ field, onChange }: FieldSidebarProps) {
     const f = field as TextareaField;
 
     return (
-      <div className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4">
         <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-400">Textarea field</h3>
         {base}
         <Input
@@ -124,7 +124,7 @@ export function FieldSidebar({ field, onChange }: FieldSidebarProps) {
             min={1}
           />
         </div>
-      </div>
+      </section>
     );
   }
 

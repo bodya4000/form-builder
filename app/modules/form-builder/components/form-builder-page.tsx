@@ -1,19 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Link, useFetcher } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { useFetcher } from 'react-router';
 
-import { cn } from '~/lib/utils';
 import type { FormField } from '~/modules/form-builder/builder.types';
-import { Button } from '~/ui/button';
-import { Card } from '~/ui/card';
-import { ArrowLeftIcon, PencilIcon } from '~/ui/icons';
-import { Input } from '~/ui/input';
 import { Toaster, useToast } from '~/ui/toast';
 
-import { BuilderCanvas } from './builder-canvas';
-import { FieldSidebar } from './field-sidebar';
-import { FormPreview } from './form-preview';
+import { BuilderHeader } from './builder-header';
+import { BuilderMain } from './builder-main';
+import { BuilderSidebar } from './builder-sidebar';
 
 interface FormBuilderPageProps {
   formId?: string;
@@ -22,118 +17,154 @@ interface FormBuilderPageProps {
   initialFields?: FormField[];
 }
 
+interface AiMetaData {
+  title?: string;
+  description?: string;
+  serverError?: string;
+}
+
+interface AiFormData {
+  title?: string;
+  description?: string;
+  fields?: FormField[];
+  serverError?: string;
+}
+
 type Tab = 'build' | 'preview';
 
 export function FormBuilderPage({ formId, initialTitle = '', initialDescription = '', initialFields = [] }: FormBuilderPageProps) {
-  const fetcher = useFetcher();
   const { toasts, addToast, dismiss } = useToast();
+
+  const saveFetcher = useFetcher();
+  const metaFetcher = useFetcher<AiMetaData>();
+  const formFetcher = useFetcher<AiFormData>();
+  const promptRef = useRef<HTMLTextAreaElement>(null);
 
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
   const [fields, setFields] = useState<FormField[]>(initialFields);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('build');
+  const [pendingMeta, setPendingMeta] = useState<{ title: string; description: string } | null>(null);
+  const [pendingFields, setPendingFields] = useState<FormField[] | null>(null);
 
   const selectedField = fields.find((f) => f.id === selectedId) ?? null;
-  const isSubmitting = fetcher.state !== 'idle';
+  const isSubmitting = saveFetcher.state !== 'idle';
+  const isAiMetaLoading = metaFetcher.state !== 'idle';
+  const isAiFormLoading = formFetcher.state !== 'idle';
 
-  const serverError = fetcher.data?.errors?.title;
+  const saveError = (saveFetcher.data as { serverError?: string } | undefined)?.serverError;
 
   useEffect(() => {
-    if (serverError && !isSubmitting) addToast(serverError);
-  }, [serverError, isSubmitting]);
+    if (saveError) addToast(saveError);
+  }, [saveError]);
 
-  function handleFieldChange(updated: FormField) {
-    setFields((prev) => prev.map((f) => (f.id === updated.id ? updated : f)));
-  }
+  useEffect(() => {
+    if (metaFetcher.state !== 'idle' || !metaFetcher.data) return;
+
+    const d = metaFetcher.data;
+
+    if (d.serverError) {
+      addToast(d.serverError);
+    } else if (d.title || d.description) {
+      setPendingMeta({ title: d.title ?? title, description: d.description ?? description });
+    }
+  }, [metaFetcher.state]);
+
+  useEffect(() => {
+    if (formFetcher.state !== 'idle' || !formFetcher.data) return;
+
+    const d = formFetcher.data;
+
+    if (d.serverError) {
+      addToast(d.serverError);
+    } else if (d.fields) {
+      if (d.title) setTitle(d.title);
+
+      if (d.description) setDescription(d.description);
+
+      setPendingFields(d.fields);
+    }
+  }, [formFetcher.state]);
 
   function handleSave() {
-    const payload: Record<string, unknown> = { title, description, fields };
-
-    fetcher.submit(payload as never, {
+    saveFetcher.submit({ title, description, fields } as never, {
       method: formId ? 'PUT' : 'POST',
       encType: 'application/json',
       action: formId ? `/admin/forms/${formId}` : '/admin/forms/new',
     });
   }
 
+  function handleAiMeta() {
+    metaFetcher.submit({ title, description }, { method: 'POST', encType: 'application/json', action: '/api/ai/meta' });
+  }
+
+  function handleAiForm() {
+    const msg = promptRef.current?.value.trim();
+
+    if (!msg) return;
+
+    formFetcher.submit({ message: msg }, { method: 'POST', encType: 'application/json', action: '/api/ai/form' });
+
+    if (promptRef.current) promptRef.current.value = '';
+  }
+
+  function confirmMeta() {
+    if (!pendingMeta) return;
+
+    setTitle(pendingMeta.title);
+    setDescription(pendingMeta.description);
+    setPendingMeta(null);
+  }
+
+  function confirmFields() {
+    if (!pendingFields) return;
+
+    setFields(pendingFields);
+    setPendingFields(null);
+    setSelectedId(null);
+  }
+
   return (
     <div className="flex h-screen flex-col bg-linear-to-br from-white to-brand-50">
-      <header className="flex shrink-0 items-center justify-between border-b border-brand-100 bg-white/80 px-6 py-3 backdrop-blur-sm">
-        <div className="flex items-center gap-3">
-          <Link to="/admin/forms" className="text-gray-400 hover:text-brand-600 transition-colors">
-            <ArrowLeftIcon />
-          </Link>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Untitled form"
-            className="text-base font-semibold text-gray-900 outline-none bg-transparent placeholder-gray-400 focus:placeholder-gray-300 min-w-0 w-48"
-          />
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex rounded-xl border border-gray-200 p-0.5">
-            {(['build', 'preview'] as Tab[]).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={cn(
-                  'rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition-all',
-                  tab === t ? 'bg-brand-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700',
-                )}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-          <Button variant="primary" loading={isSubmitting} onClick={handleSave} className="text-xs">
-            Save
-          </Button>
-        </div>
-      </header>
+      <BuilderHeader tab={tab} onTabChange={setTab} isSubmitting={isSubmitting} onSave={handleSave} />
 
       <div className="flex flex-1 overflow-hidden">
-        {tab === 'build' ? (
-          <>
-            <aside className="flex w-72 shrink-0 flex-col gap-4 overflow-y-auto border-r border-brand-100 bg-white p-4">
-              <div className="flex flex-col gap-3">
-                <Input
-                  label="Description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe your form (optional)"
-                />
-              </div>
-              <div className="flex-1">
-                <BuilderCanvas fields={fields} selectedId={selectedId} onSelect={setSelectedId} onFieldsChange={setFields} />
-              </div>
-            </aside>
-
-            <main className="flex flex-1 items-start justify-center overflow-y-auto p-8">
-              {selectedField ? (
-                <Card className="w-full max-w-sm">
-                  <FieldSidebar field={selectedField} onChange={handleFieldChange} />
-                </Card>
-              ) : (
-                <div className="flex flex-col items-center justify-center text-center py-24">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100">
-                    <PencilIcon />
-                  </div>
-                  <p className="text-sm font-medium text-gray-500">Select a field to edit its settings</p>
-                </div>
-              )}
-            </main>
-          </>
-        ) : (
-          <main className="flex flex-1 justify-center overflow-y-auto p-8">
-            <div className="w-full max-w-lg">
-              <Card padding="lg">
-                <FormPreview title={title} description={description} fields={fields} />
-              </Card>
-            </div>
-          </main>
+        {tab === 'build' && (
+          <BuilderSidebar
+            title={title}
+            description={description}
+            onTitleChange={setTitle}
+            onDescriptionChange={setDescription}
+            onAiMeta={handleAiMeta}
+            onAiForm={handleAiForm}
+            isAiMetaLoading={isAiMetaLoading}
+            isAiFormLoading={isAiFormLoading}
+            pendingMeta={pendingMeta}
+            onConfirmMeta={confirmMeta}
+            onCancelMeta={() => setPendingMeta(null)}
+            fields={fields}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onFieldsChange={setFields}
+            promptRef={promptRef}
+          />
         )}
+
+        <BuilderMain
+          tab={tab}
+          isAiFormLoading={isAiFormLoading}
+          pendingFields={pendingFields}
+          currentFields={fields}
+          selectedField={selectedField}
+          onConfirmFields={confirmFields}
+          onCancelFields={() => setPendingFields(null)}
+          onFieldChange={(updated) => setFields((prev) => prev.map((f) => (f.id === updated.id ? updated : f)))}
+          title={title}
+          description={description}
+        />
       </div>
+
       <Toaster toasts={toasts} onDismiss={dismiss} />
     </div>
   );
