@@ -1,6 +1,6 @@
-import { data } from 'react-router';
+import { data, redirect } from 'react-router';
 
-import { requireAuth } from '~/lib/middleware/auth.middleware';
+import { requireAuth } from '~/modules/auth/auth.middleware';
 import { getFormById, handleUpdate } from '~/modules/form-builder/builder.server';
 import type { FormField } from '~/modules/form-builder/builder.types';
 import { FormBuilderPage } from '~/modules/form-builder/components/form-builder-page';
@@ -25,7 +25,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const result = await handleUpdate(request, params.id);
 
   if (result.form) {
-    return { form: result.form };
+    return redirect(`/admin/forms`);
   }
 
   return { errors: result.errors, serverError: result.serverError };

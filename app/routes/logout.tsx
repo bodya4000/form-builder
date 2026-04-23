@@ -1,6 +1,6 @@
 import { redirect } from 'react-router';
 
-import { clearAuthCookie } from '~/lib/middleware/auth.middleware';
+import { clearAuthCookie } from '~/modules/auth/auth.middleware';
 
 import type { Route } from './+types/logout';
 

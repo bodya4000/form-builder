@@ -29,6 +29,11 @@ export function LoginForm() {
       <Button type="submit" variant="primary" loading={submitting} className="mt-1 w-full">
         Sign in
       </Button>
+      <Link to="/" className="w-full">
+        <Button type="button" variant="outline" className="w-full">
+          Back to home
+        </Button>
+      </Link>
       <p className="text-center text-sm text-gray-500">
         Don&apos;t have an account?{' '}
         <Link to="/register" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">

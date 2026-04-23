@@ -30,6 +30,11 @@ export function RegisterForm() {
       <Button type="submit" variant="primary" loading={submitting} className="mt-1 w-full">
         Create account
       </Button>
+      <Link to="/" className="w-full">
+        <Button type="button" variant="outline" className="w-full">
+          Back to home
+        </Button>
+      </Link>
       <p className="text-center text-sm text-gray-500">
         Already have an account?{' '}
         <Link to="/login" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">

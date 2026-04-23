@@ -1,6 +1,6 @@
 import { redirect } from 'react-router';
 
-import { requireAuth } from '~/lib/middleware/auth.middleware';
+import { requireAuth } from '~/modules/auth/auth.middleware';
 import { handleCreate } from '~/modules/form-builder/builder.server';
 import { FormBuilderPage } from '~/modules/form-builder/components/form-builder-page';
 
@@ -21,7 +21,7 @@ export async function action({ request }: Route.ActionArgs) {
   const result = await handleCreate(request, claims.userId);
 
   if (result.form) {
-    return redirect(`/admin/forms/${result.form.id}`);
+    return redirect(`/admin/forms`);
   }
 
   return { errors: result.errors, serverError: result.serverError };

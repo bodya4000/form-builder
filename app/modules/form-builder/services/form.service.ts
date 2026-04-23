@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 
-import * as formRepo from '~/lib/repositories/form.repository';
+import * as formRepo from '~/modules/form-builder/repositories/form.repository';
 import type { FormField } from '~/modules/form-builder/builder.types';
 
 import type { Form } from '@prisma/client';

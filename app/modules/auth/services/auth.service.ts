@@ -1,6 +1,6 @@
-import * as userRepo from '~/lib/repositories/user.repository';
-import * as jwtService from '~/lib/services/jwt.service';
-import * as userService from '~/lib/services/user.service';
+import * as userRepo from '~/modules/auth/repositories/user.repository';
+import * as jwtService from '~/modules/auth/services/jwt.service';
+import * as userService from '~/modules/auth/services/user.service';
 
 export class AuthError extends Error {
   constructor(

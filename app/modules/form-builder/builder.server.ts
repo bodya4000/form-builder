@@ -1,11 +1,10 @@
-import * as formService from '~/lib/services/form.service';
 import { FormSchema } from '~/modules/form-builder/builder.schema';
 import type { FormField } from '~/modules/form-builder/builder.types';
+import * as formService from '~/modules/form-builder/services/form.service';
 
 import type { Form } from '@prisma/client';
 
-
-export { FormError } from '~/lib/services/form.service';
+export { FormError } from '~/modules/form-builder/services/form.service';
 
 export interface BuilderResult {
   form?: Form;

@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 
-import * as userRepo from '~/lib/repositories/user.repository';
+import * as userRepo from '~/modules/auth/repositories/user.repository';
 
 import type { User } from '@prisma/client';
 

@@ -1,4 +1,4 @@
-import { db } from '~/db.server';
+import { db } from '~/config/db.server';
 
 import type { User } from '@prisma/client';
 

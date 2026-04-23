@@ -1,8 +1,8 @@
 import { parse } from 'cookie';
 import { redirect } from 'react-router';
 
-import type { JwtClaims } from '~/lib/services/jwt.service';
-import * as jwtService from '~/lib/services/jwt.service';
+import type { JwtClaims } from '~/modules/auth/services/jwt.service';
+import * as jwtService from '~/modules/auth/services/jwt.service';
 
 export async function requireAuth(request: Request): Promise<JwtClaims> {
   const cookieHeader = request.headers.get('Cookie') ?? '';

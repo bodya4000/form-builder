@@ -1,6 +1,6 @@
-import { buildAuthCookie } from '~/lib/middleware/auth.middleware';
-import * as authService from '~/lib/services/auth.service';
+import { buildAuthCookie } from '~/modules/auth/auth.middleware';
 import { AuthSchema } from '~/modules/auth/auth.schema';
+import * as authService from '~/modules/auth/services/auth.service';
 
 export interface AuthResult {
   token?: string;

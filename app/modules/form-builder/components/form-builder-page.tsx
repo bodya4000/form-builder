@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useFetcher } from 'react-router';
 
 import { cn } from '~/lib/utils';
@@ -9,6 +9,7 @@ import { Button } from '~/ui/button';
 import { Card } from '~/ui/card';
 import { ArrowLeftIcon, PencilIcon } from '~/ui/icons';
 import { Input } from '~/ui/input';
+import { Toaster, useToast } from '~/ui/toast';
 
 import { BuilderCanvas } from './builder-canvas';
 import { FieldSidebar } from './field-sidebar';
@@ -25,6 +26,7 @@ type Tab = 'build' | 'preview';
 
 export function FormBuilderPage({ formId, initialTitle = '', initialDescription = '', initialFields = [] }: FormBuilderPageProps) {
   const fetcher = useFetcher();
+  const { toasts, addToast, dismiss } = useToast();
 
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
@@ -35,7 +37,11 @@ export function FormBuilderPage({ formId, initialTitle = '', initialDescription 
   const selectedField = fields.find((f) => f.id === selectedId) ?? null;
   const isSubmitting = fetcher.state !== 'idle';
 
-  const serverError = (fetcher.data as { serverError?: string } | undefined)?.serverError;
+  const serverError = fetcher.data?.errors?.title;
+
+  useEffect(() => {
+    if (serverError && !isSubmitting) addToast(serverError);
+  }, [serverError, isSubmitting]);
 
   function handleFieldChange(updated: FormField) {
     setFields((prev) => prev.map((f) => (f.id === updated.id ? updated : f)));
@@ -66,7 +72,6 @@ export function FormBuilderPage({ formId, initialTitle = '', initialDescription 
           />
         </div>
         <div className="flex items-center gap-3">
-          {serverError && <span className="text-xs text-red-500">{serverError}</span>}
           <div className="flex rounded-xl border border-gray-200 p-0.5">
             {(['build', 'preview'] as Tab[]).map((t) => (
               <button
@@ -129,6 +134,7 @@ export function FormBuilderPage({ formId, initialTitle = '', initialDescription 
           </main>
         )}
       </div>
+      <Toaster toasts={toasts} onDismiss={dismiss} />
     </div>
   );
 }
