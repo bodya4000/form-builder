@@ -4,7 +4,11 @@ import { FormIcon } from '~/ui/icons';
 
 import type { Form } from '@prisma/client';
 
-export function FormCardUser({ id, title, description, fields }: Form) {
+interface FormCardUserProps extends Form {
+  onFill: () => void;
+}
+
+export function FormCardUser({ id, title, description, fields, onFill }: FormCardUserProps) {
   return (
     <Card key={id} className="flex flex-col gap-3 transition-shadow hover:shadow-md">
       <div>
@@ -16,8 +20,8 @@ export function FormCardUser({ id, title, description, fields }: Form) {
         {(fields as unknown[]).length} field{(fields as unknown[]).length !== 1 ? 's' : ''}
       </div>
       <div className="mt-auto pt-2">
-        <Button variant="primary" className="w-full text-xs" disabled>
-          Fill form (not implemented)
+        <Button variant="primary" className="w-full text-xs" onClick={onFill}>
+          Fill form
         </Button>
       </div>
     </Card>

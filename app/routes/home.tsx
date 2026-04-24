@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
 
 import { db } from '~/config/db.server';
+import { FormAssessmentDialog } from '~/modules/home/form-assessment-dialog';
 import { FormCardUser } from '~/modules/home/form-card-user';
 import { NoFormsUser } from '~/modules/home/no-forms-user';
 import { AppLayout } from '~/ui/app-layout';
 import { Button } from '~/ui/button';
 
 import type { Route } from './+types/home';
+import type { Form } from '@prisma/client';
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: 'Form Builder' }, { name: 'description', content: 'Browse and fill available forms' }];
@@ -20,6 +23,7 @@ export async function loader(_: Route.LoaderArgs) {
 
 export default function HomePage() {
   const { forms } = useLoaderData<typeof loader>();
+  const [activeForm, setActiveForm] = useState<Form | null>(null);
 
   return (
     <AppLayout
@@ -40,10 +44,12 @@ export default function HomePage() {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {forms.map((form) => (
-            <FormCardUser key={form.id} {...form} />
+            <FormCardUser key={form.id} {...form} onFill={() => setActiveForm(form)} />
           ))}
         </div>
       )}
+
+      <FormAssessmentDialog form={activeForm} onClose={() => setActiveForm(null)} />
     </AppLayout>
   );
 }
