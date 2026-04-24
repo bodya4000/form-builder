@@ -61,10 +61,10 @@ yarn start
 
 The app has two roles: **admin** and **user**.
 
-| | Admin | User |
-|---|---|---|
-| Create / edit / delete forms | Yes | No |
-| Fill out forms | No | Yes |
+|                              | Admin | User |
+| ---------------------------- | ----- | ---- |
+| Create / edit / delete forms | Yes   | No   |
+| Fill out forms               | No    | Yes  |
 
 - **To act as a user** — open the app without logging in (the home page `/` is the public-facing form list).
 - **To act as an admin** — register a new account or log in at `/login`. To go back to being a user, sign out via the button in the top-right corner.

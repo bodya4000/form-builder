@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { cn } from '~/lib/utils';
 
@@ -24,6 +24,7 @@ export function useToast() {
   const addToast = useCallback(
     (message: string, type: 'error' | 'success' = 'error') => {
       const id = crypto.randomUUID();
+
       setToasts((prev) => [...prev, { id, message, type, visible: false }]);
       setTimeout(() => {
         setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, visible: true } : t)));

@@ -81,6 +81,7 @@ export function FormAssessmentDialog({ form, onClose }: FormAssessmentDialogProp
     if (errors[id]) {
       setErrors((prev) => {
         const next = { ...prev };
+
         delete next[id];
 
         return next;
@@ -101,11 +102,7 @@ export function FormAssessmentDialog({ form, onClose }: FormAssessmentDialogProp
               <div key={field.id} className="flex flex-col gap-1">
                 <span className="text-xs font-medium text-gray-500">{field.label}</span>
                 <div className="min-h-[40px] rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm text-gray-900">
-                  {values[field.id]?.trim() ? (
-                    values[field.id]
-                  ) : (
-                    <span className="italic text-gray-400">—</span>
-                  )}
+                  {values[field.id]?.trim() ? values[field.id] : <span className="italic text-gray-400">—</span>}
                 </div>
               </div>
             ))}
@@ -180,9 +177,7 @@ export function FormAssessmentDialog({ form, onClose }: FormAssessmentDialogProp
             return null;
           })}
 
-          {fields.length === 0 && (
-            <p className="py-4 text-center text-sm italic text-gray-400">This form has no fields.</p>
-          )}
+          {fields.length === 0 && <p className="py-4 text-center text-sm italic text-gray-400">This form has no fields.</p>}
 
           <Button type="submit" variant="primary" className="mt-2 w-full">
             Submit

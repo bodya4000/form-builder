@@ -6,9 +6,9 @@ import { useFetcher } from 'react-router';
 import type { FormField } from '~/modules/form-builder/builder.types';
 import { Toaster, useToast } from '~/ui/toast';
 
-import { BuilderHeader } from './builder-header';
-import { BuilderMain } from './builder-main';
-import { BuilderSidebar } from './builder-sidebar';
+import { BuilderHeader } from './header';
+import { BuilderMain } from './main';
+import { BuilderSidebar } from './sidebar';
 
 interface FormBuilderPageProps {
   formId?: string;

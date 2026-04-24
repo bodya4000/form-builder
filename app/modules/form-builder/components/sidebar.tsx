@@ -1,12 +1,12 @@
-import type { RefObject } from 'react';
-
 import type { FormField } from '~/modules/form-builder/builder.types';
 import { Button } from '~/ui/button';
 import { SparklesIcon } from '~/ui/icons';
 import { Input } from '~/ui/input';
 
 import { AiMetaLoader } from './ai-meta-loader';
-import { BuilderCanvas } from './builder-canvas';
+import { BuilderCanvas } from './canvas';
+
+import type { RefObject } from 'react';
 
 interface BuilderSidebarProps {
   title: string;

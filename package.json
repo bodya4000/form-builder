@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint . --fix && prettier --write§ .",
+    "lint": "eslint . --fix && prettier --write .",
     "typecheck": "react-router typegen && tsc",
     "build": "prisma generate && react-router build",
     "dev": "react-router dev",
