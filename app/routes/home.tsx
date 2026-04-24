@@ -8,8 +8,8 @@ import { NoFormsUser } from '~/modules/home/no-forms-user';
 import { AppLayout } from '~/ui/app-layout';
 import { Button } from '~/ui/button';
 
-import type { Route } from './+types/home';
 import type { Form } from '@prisma/client';
+import type { Route } from './+types/home';
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: 'Form Builder' }, { name: 'description', content: 'Browse and fill available forms' }];

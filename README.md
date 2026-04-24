@@ -1,87 +1,91 @@
-# Welcome to React Router!
+# Form App
 
-A modern, production-ready template for building full-stack React applications using React Router.
+A full-stack form builder and assessment app built with React Router v7, Prisma, PostgreSQL, and an AI assistant powered by Groq.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Requirements
 
-## Features
+- **Node.js** >= 22
+- **PostgreSQL** database
+- **Yarn** (recommended) or npm
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+## Setup
 
-## Getting Started
-
-### Installation
-
-Install the dependencies:
+### 1. Install dependencies
 
 ```bash
+yarn install
+# or
 npm install
 ```
 
+### 2. Environment variables
+
+Create a `.env` file in the project root. Required variables:
+
+```env
+DATABASE_URL=postgresql://user:password@localhost:5432/formapp
+JWT_SECRET=your_jwt_secret
+GROQ_API_KEY=your_groq_api_key
+```
+
+### 3. Database
+
+Run migrations to create the tables:
+
+```bash
+npx prisma migrate dev
+```
+
+> `prisma generate` is called automatically as part of `yarn build`, so no need to run it separately.
+
+## Running the app
+
 ### Development
 
-Start the development server with HMR:
+```bash
+yarn dev
+```
+
+The app will be available at `http://localhost:5173`.
+
+### Production
+
+Build and then start:
 
 ```bash
-npm run dev
+yarn build
+yarn start
 ```
 
-Your application will be available at `http://localhost:5173`.
+## Roles
 
-## Building for Production
+The app has two roles: **admin** and **user**.
 
-Create a production build:
+| | Admin | User |
+|---|---|---|
+| Create / edit / delete forms | Yes | No |
+| Fill out forms | No | Yes |
 
-```bash
-npm run build
-```
+- **To act as a user** — open the app without logging in (the home page `/` is the public-facing form list).
+- **To act as an admin** — register a new account or log in at `/login`. To go back to being a user, sign out via the button in the top-right corner.
 
-## Deployment
+## Features
 
-### Docker Deployment
+### Admin — Form Builder
 
-To build and run using Docker:
+- Create, edit, and delete forms from the `/admin/forms` dashboard.
+- Each form has a title, description, and any number of fields (`text`, `number`, `textarea`).
+- Fields can be reordered via drag-and-drop.
 
-```bash
-docker build -t my-app .
+### Admin — AI Assistant
 
-# Run the container
-docker run -p 3000:3000 my-app
-```
+To reduce repetitive work, the builder includes two AI helpers (requires a valid `GROQ_API_KEY`):
 
-The containerized application can be deployed to any platform that supports Docker, including:
+- **Polish metadata** — auto-improves the form title and description based on what you've typed.
+- **Generate from prompt** — describe the form you need in plain language and the AI generates the full field list for you to review before applying.
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
+### User — Form Assessment
 
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+- Users browse all published forms on the home page.
+- Clicking **Fill form** opens a dialog with all form fields as live inputs.
+- After submitting, a summary dialog shows all entered values.

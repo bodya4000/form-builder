@@ -5,9 +5,9 @@
   "scripts": {
     "lint": "eslint . --fix && prettier --write§ .",
     "typecheck": "react-router typegen && tsc",
-    "build": "react-router build",
+    "build": "prisma generate && react-router build",
     "dev": "react-router dev",
-    "start": "react-router-serve ./build/server/index.js",
+    "start": "node --env-file=.env node_modules/.bin/react-router-serve ./build/server/index.js",
     "prisma": "prisma migrate dev --name update && prisma db push"
   },
   "dependencies": {
